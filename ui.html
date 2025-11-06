@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Design to Code Converter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 16px;
+      background: #ffffff;
+      color: #333;
+    }
+
+    h2 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #000;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .format-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .format-btn {
+      background: #18a0fb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .format-btn:hover {
+      background: #1591e6;
+      transform: translateY(-1px);
+    }
+
+    .format-btn:active {
+      transform: translateY(0);
+    }
+
+    .format-btn .icon {
+      font-size: 16px;
+    }
+
+    .info {
+      background: #f5f5f5;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 11px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: none;
+    }
+
+    .status.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      display: block;
+    }
+
+    .status.error {
+      background: #ffebee;
+      color: #c62828;
+      display: block;
+    }
+
+    .output-container {
+      margin-top: 16px;
+      display: none;
+    }
+
+    .output-container.visible {
+      display: block;
+    }
+
+    .output-area {
+      width: 100%;
+      min-height: 200px;
+      max-height: 400px;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 11px;
+      resize: vertical;
+      background: #fafafa;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .copy-btn {
+      margin-top: 8px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: 500;
+    }
+
+    .copy-btn:hover {
+      background: #f5f5f5;
+    }
+  </style>
+</head>
+<body>
+  <h2>🎨 Design to Code Converter</h2>
+
+  <div class="section">
+    <div class="section-title">Select Layer & Export Format</div>
+    <div class="format-buttons">
+      <button id="exportJson" class="format-btn">
+        <span>Export as JSON</span>
+        <span class="icon">📄</span>
+      </button>
+      <button id="exportTailwind" class="format-btn">
+        <span>Export as Tailwind CSS</span>
+        <span class="icon">🎨</span>
+      </button>
+      <button id="exportReactNative" class="format-btn">
+        <span>Export as React Native</span>
+        <span class="icon">⚛️</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="info">
+      <strong>💡 How to use:</strong><br>
+      1. Select a layer or frame in Figma<br>
+      2. Click an export format button<br>
+      3. Copy the generated code
+    </div>
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <div id="outputContainer" class="output-container">
+    <div class="section-title">Generated Code</div>
+    <div id="output" class="output-area"></div>
+    <button id="copyBtn" class="copy-btn">Copy to Clipboard</button>
+  </div>
+
+  <script>
+    document.getElementById('exportJson').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'export-json' } }, '*');
+    };
+
+    document.getElementById('exportTailwind').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'export-tailwind' } }, '*');
+    };
+
+    document.getElementById('exportReactNative').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'export-react-native' } }, '*');
+    };
+
+    document.getElementById('copyBtn').onclick = () => {
+      const output = document.getElementById('output');
+      navigator.clipboard.writeText(output.textContent).then(() => {
+        showStatus('Copied to clipboard!', 'success');
+      }).catch(() => {
+        showStatus('Failed to copy', 'error');
+      });
+    };
+
+    function showStatus(message, type) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = `status ${type}`;
+      setTimeout(() => {
+        status.className = 'status';
+      }, 3000);
+    }
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+
+      if (msg.type === 'export-result') {
+        const outputContainer = document.getElementById('outputContainer');
+        const output = document.getElementById('output');
+        output.textContent = msg.code;
+        outputContainer.classList.add('visible');
+        showStatus('Code generated successfully!', 'success');
+      } else if (msg.type === 'error') {
+        showStatus(msg.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

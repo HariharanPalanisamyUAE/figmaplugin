@@ -1,0 +1,24 @@
+{
+  "name": "figma-design-to-code",
+  "version": "1.0.0",
+  "description": "Convert Figma designs with perfect pixel accuracy to JSON, Tailwind CSS, and React Native",
+  "main": "code.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "keywords": [
+    "figma",
+    "figma-plugin",
+    "design-to-code",
+    "tailwind",
+    "react-native",
+    "json"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.79.0",
+    "typescript": "^5.3.3"
+  }
+}
